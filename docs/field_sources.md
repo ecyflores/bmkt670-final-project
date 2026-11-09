@@ -77,6 +77,12 @@
 | `ml_features_race_outcome` | `race_month_11` | Calculated in Python | True when the scheduled race date is in November; otherwise false. | Eleventh Boolean one-hot month indicator. |
 | `ml_features_race_outcome` | `race_month_12` | Calculated in Python | True when the scheduled race date is in December; otherwise false. | Twelfth Boolean one-hot month indicator. |
 | `ml_features_race_outcome` | `split` | Calculated in Python | Set from season: 2021–2023 `train`, 2024 `validate`, and 2025 `test`. | Keeps evaluation chronological and prevents random mixing of future seasons into training. |
+| `predictions` | `result_id` | Joined | References `fact_race_result.result_id` for the same driver and race as the feature row. | Primary key and foreign key identifying the driver-race prediction unit. |
+| `predictions` | `split` | Joined | Copied from the associated ML feature row. | Identifies whether the prediction belongs to train, validate, or test data. |
+| `predictions` | `actual` | Joined | Copied from `ml_features_race_outcome.target_points`. | Actual race points for comparison with the prediction. |
+| `predictions` | `predicted` | Calculated by Python model | Predicted by the linear regression model selected using validation MAE. | Stores the model's predicted driver-race points. |
+| `predictions` | `error` | Calculated by Python | Calculated as `actual - predicted`. | Shows signed prediction error; positive means the model underpredicted. |
+| `predictions` | `model_name` | Calculated by Python | Name of the selected model, `linear_regression`. | Identifies which model generated the prediction. |
 
 
 

@@ -1,4 +1,4 @@
-"""Run the F1 extraction, transformation, database load, and quality checks."""
+"""Run data preparation, quality checks, model training, and prediction saving."""
 
 from __future__ import annotations
 
@@ -16,6 +16,11 @@ STEPS = (
     ("Create/reset database schema", PROJECT_ROOT / "db_check.py", PROJECT_ROOT),
     ("Load clean tables", PROJECT_ROOT / "etl" / "load.py", PROJECT_ROOT),
     ("Run quality checks", PROJECT_ROOT / "etl" / "quality_checks.py", PROJECT_ROOT),
+    (
+        "Train model and save predictions",
+        PROJECT_ROOT / "model" / "train_model.py",
+        PROJECT_ROOT,
+    ),
 )
 
 
