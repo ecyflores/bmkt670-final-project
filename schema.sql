@@ -1,9 +1,10 @@
 -- schema.sql | F1 race outcome prediction | PostgreSQL
 -- Prediction unit: one driver in one race. Target: points scored.
--- Safe to re-run: drops the feature table, facts, then dimensions first.
+-- Safe to re-run: drops predictions, the feature table, facts, then dimensions.
 -- =====================================================================
  
 
+DROP TABLE IF EXISTS predictions CASCADE;
 DROP TABLE IF EXISTS ml_features_race_outcome CASCADE;
 DROP TABLE IF EXISTS fact_weather         CASCADE;
 DROP TABLE IF EXISTS fact_driver_standing CASCADE;
@@ -115,6 +116,16 @@ CREATE TABLE ml_features_race_outcome(
     UNIQUE (race_id, driver_id),
     FOREIGN KEY (race_id) REFERENCES dim_race(race_id),
     FOREIGN KEY (driver_id) REFERENCES dim_driver(driver_id)
+);
+
+CREATE TABLE predictions(
+    result_id INT PRIMARY KEY
+        REFERENCES fact_race_result(result_id) ON DELETE CASCADE,
+    split TEXT NOT NULL CHECK (split IN ('train', 'validate', 'test')),
+    actual NUMERIC(5,2) NOT NULL,
+    predicted NUMERIC(10,6) NOT NULL,
+    error NUMERIC(10,6) NOT NULL,
+    model_name TEXT NOT NULL
 );
 
 -- Everything below is no longer needed
