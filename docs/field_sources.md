@@ -83,6 +83,10 @@
 | `predictions` | `predicted` | Calculated by Python model | Predicted by the linear regression model selected using validation MAE. | Stores the model's predicted driver-race points. |
 | `predictions` | `error` | Calculated by Python | Calculated as `actual - predicted`. | Shows signed prediction error; positive means the model underpredicted. |
 | `predictions` | `model_name` | Calculated by Python | Name of the selected model, `linear_regression`. | Identifies which model generated the prediction. |
+| `ai_summaries` | `result_id` | Joined | References `fact_race_result.result_id` for a test prediction. | Primary key linking the summary to its driver-race unit. |
+| `ai_summaries` | `summary` | Anthropic Claude API | Generated from the driver's pre-race features, predicted points, and actual test result. | Provides a short plain-language explanation of the model prediction and outcome. |
+| `ai_summaries` | `model_name` | Anthropic Claude API | Records the Claude model identifier used to write the summary. | Identifies the language model that generated the summary. |
+| `ai_summaries` | `created_at` | PostgreSQL | Set to the database timestamp when the summary is saved. | Records when the summary was written. |
 
 
 
