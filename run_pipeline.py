@@ -21,6 +21,11 @@ STEPS = (
         PROJECT_ROOT / "model" / "train_model.py",
         PROJECT_ROOT,
     ),
+    (
+        "Generate test prediction summaries",
+        PROJECT_ROOT / "ai" / "generate_summaries.py",
+        PROJECT_ROOT,
+    ),
 )
 
 

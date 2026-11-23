@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS fact_race_result     CASCADE;
 DROP TABLE IF EXISTS dim_race             CASCADE;
 DROP TABLE IF EXISTS dim_driver           CASCADE;
 DROP TABLE IF EXISTS dim_circuit          CASCADE;
+DROP TABLE IF EXISTS ai_summaries         CASCADE;
 
 -- dimension tables
 
@@ -127,6 +128,15 @@ CREATE TABLE predictions(
     error NUMERIC(10,6) NOT NULL,
     model_name TEXT NOT NULL
 );
+
+CREATE TABLE ai_summaries(
+    result_id INT PRIMARY KEY
+        REFERENCES fact_race_result(result_id) ON DELETE CASCADE,
+    summary TEXT NOT NULL,
+    model_name TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 
 -- Everything below is no longer needed
 
