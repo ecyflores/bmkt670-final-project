@@ -1,9 +1,9 @@
-
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
+import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -20,6 +20,7 @@ from sklearn.preprocessing import StandardScaler
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FEATURE_TABLE = "ml_features_race_outcome"
 FIGURES_DIR = PROJECT_ROOT / "docs" / "figures"
+MODEL_PATH = PROJECT_ROOT / "model" / "model.joblib"
 GRID_GROUPS = ["0 (verify)", "1-5", "6-10", "11-15", "16+"]
 ERROR_METRIC = "MAE"
 
@@ -29,7 +30,8 @@ def main() -> None:
 
     Step 1 creates and counts train, validate, and test DataFrames. Step 2
     charts training rows only. Steps 3-7 select the metric and model, evaluate
-    it, and interpret its features. Step 8 saves predictions to PostgreSQL.
+    it, and interpret its features. Step 8 saves predictions to PostgreSQL and
+    saves the chosen model to model/model.joblib for the dashboard.
     """
     load_dotenv(PROJECT_ROOT / ".env")
 
@@ -55,11 +57,17 @@ def main() -> None:
             # Step 1: read the ML table and create each split before analysis.
             cursor.execute(
                 f"""
-                SELECT features.*, results.result_id
+                SELECT features.*, results.result_id,
+                       w.temperature::double precision   AS weather_temperature,
+                       w.humidity::double precision      AS weather_humidity,
+                       w.wind_speed::double precision    AS weather_wind_speed,
+                       w.precipitation::double precision AS weather_precipitation
                 FROM {FEATURE_TABLE} AS features
                 LEFT JOIN fact_race_result AS results
                   ON results.race_id = features.race_id
                  AND results.driver_id = features.driver_id
+                LEFT JOIN fact_weather AS w
+                  ON w.race_id = features.race_id
                 """
             )
             columns = [description[0] for description in cursor.description]
@@ -79,6 +87,10 @@ def main() -> None:
             train = df[df["split"] == "train"]
             validate = df[df["split"] == "validate"]
             test = df[df["split"] == "test"]
+
+            weather_share = df["weather_temperature"].notna().mean() * 100
+            print(f"Weather available for {weather_share:.0f}% of rows "
+                  "(missing values are filled with the training median).")
 
             split_counts = {
                 "train": len(train),
@@ -282,11 +294,15 @@ def _train_and_compare_models(
         pd.to_numeric,
         errors="coerce",
     )
+    # A column is nonnumeric only if a real (non-null) value failed to convert.
+    # Plain missing values (e.g. races with no weather record) are fine: the
+    # imputer in each pipeline fills them with the training median.
     non_numeric_features = [
         column
         for column in candidate_features
-        if train[column].notna().any()
-        and numeric_train_features[column].isna().any()
+        if (
+            train[column].notna() & numeric_train_features[column].isna()
+        ).any()
     ]
     if non_numeric_features:
         print(
@@ -418,6 +434,21 @@ def _train_and_compare_models(
         "KNN (k=5)": "knn_k5",
         "Random forest": "random_forest",
     }[chosen_model_name]
+
+    # Save the fitted pipeline, its exact feature list, and the test MAE so the
+    # dashboard can predict without retraining and stay in sync with training.
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(
+        {
+            "model": chosen_model,
+            "features": feature_columns,
+            "test_mae": float(test_mae),
+            "model_name": stored_model_name,
+        },
+        MODEL_PATH,
+    )
+    print(f"Step 8: Saved {stored_model_name} to {MODEL_PATH}")
+
     prediction_rows = []
     for split_name, split_frame, actual_values, predicted_values in (
         ("train", train, y_train, train_predictions),
@@ -474,7 +505,10 @@ def _save_predictions(predictions: pd.DataFrame) -> None:
     try:
         with connection:
             with connection.cursor() as cursor:
-                cursor.execute("TRUNCATE TABLE predictions")
+                # CASCADE is required because ai_summaries references predictions.
+                # It also clears old summaries, which no longer match the new
+                # predictions; the last pipeline step regenerates them.
+                cursor.execute("TRUNCATE TABLE predictions CASCADE")
                 cursor.executemany(
                     """
                     INSERT INTO predictions
