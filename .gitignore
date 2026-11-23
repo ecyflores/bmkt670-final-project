@@ -1,0 +1,12 @@
+data/raw/.jolpica_cache*
+data/raw/.openmeteo_cache*
+data/clean/dim_circuit.csv*
+data/clean/dim_driver.csv*
+data/clean/dim_race.csv*
+data/clean/fact_driver_standing.csv*
+data/clean/fact_race_result.csv*
+data/clean/fact_weather.csv*
+data/clean/ml_features_race_outcome.csv*
+dashboard/.streamlit/secrets.toml
+.env
+model/model.joblib
