@@ -14,6 +14,7 @@ is that driver's points from the race.
 
 ## Data Sources
 | Source | What it provides | Access |
+
 |Jolpica F1 API|Historical race data – qualifying times, driver standings, circuit metadata|Free API|  
 |Open-Metro Weather API|Hourly weather at circuits on race weekend – temp, precipitation, wind|Free API|  
 |FastF1 Python|Tire data, pit stop counts w/duration, car performance metric|Python Package|  
