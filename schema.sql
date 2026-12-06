@@ -1,17 +1,13 @@
--- schema.sql | F1 race outcome prediction | PostgreSQL
 -- Prediction unit: one driver in one race. Target: points scored.
--- Safe to re-run: drops predictions, the feature table, facts, then dimensions.
--- =====================================================================
  
-
-DROP TABLE IF EXISTS predictions CASCADE;
-DROP TABLE IF EXISTS ml_features_race_outcome CASCADE;
-DROP TABLE IF EXISTS fact_weather         CASCADE;
-DROP TABLE IF EXISTS fact_driver_standing CASCADE;
-DROP TABLE IF EXISTS fact_race_result     CASCADE;
-DROP TABLE IF EXISTS dim_race             CASCADE;
-DROP TABLE IF EXISTS dim_driver           CASCADE;
 DROP TABLE IF EXISTS dim_circuit          CASCADE;
+DROP TABLE IF EXISTS dim_driver           CASCADE;
+DROP TABLE IF EXISTS dim_race             CASCADE;
+DROP TABLE IF EXISTS fact_race_result     CASCADE;
+DROP TABLE IF EXISTS fact_driver_standing CASCADE;
+DROP TABLE IF EXISTS fact_weather         CASCADE;
+DROP TABLE IF EXISTS ml_features_race_outcome CASCADE;
+DROP TABLE IF EXISTS predictions CASCADE;
 DROP TABLE IF EXISTS ai_summaries         CASCADE;
 
 -- dimension tables
@@ -137,65 +133,3 @@ CREATE TABLE ai_summaries(
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-
--- Everything below is no longer needed
-
--- DROP TABLE IF EXISTS dim_team             CASCADE;
--- DROP TABLE IF EXISTS dim_date             CASCADE;
--- DROP TABLE IF EXISTS fact_qualifying      CASCADE;
--- DROP TABLE IF EXISTS fact_race_control    CASCADE;
--- DROP TABLE IF EXISTS fact_stint           CASCADE;
--- DROP TABLE IF EXISTS fact_pit_stop        CASCADE;
-
--- I have decided to not use the date table for the prediction model, but I will keep it here for future reference.
-/* CREATE TABLE dim_date(
-    date_key DATE PRIMARY KEY,
-    season_year INT NOT NULL,
-    month INT NOT NULL,
-    day_of_week TEXT NOT NULL,
-    is_weekend BOOLEAN NOT NULL
-); */ 
-
--- I have decided not to use the team table for the prediction model, but I will keep it here for future reference.
-/* CREATE TABLE dim_team(
-    team_id INT PRIMARY KEY,
-    team_ref TEXT UNIQUE NOT NULL,
-    team_name TEXT NOT NULL,
-    season_year INT NOT NULL,
-    engine_supplier TEXT NOT NULL,
-    UNIQUE (team_ref, season_year)
-); */ 
-
-
--- After evalutaing the qualifying 
-/* CREATE TABLE fact_qualifying(
-    race_id INT NOT NULL,
-    driver_id INT NOT NULL,
-    team_id INT NOT NULL,
-    qualifying_position INT NOT NULL,
-    qualifying_time INTERVAL,
-    q1_time NUMERIC(7,3),
-    q2_time NUMERIC(7,3),
-    q3_time NUMERIC(7,3),
-    best_time NUMERIC(7,3),
-    gap_to_pole NUMERIC(6,3),
-    result_id INT PRIMARY KEY,
-    UNIQUE (race_id, driver_id),
-    FOREIGN KEY (race_id) REFERENCES dim_race(race_id),
-    FOREIGN KEY (driver_id) REFERENCES dim_driver(driver_id),
-    FOREIGN KEY (team_id) REFERENCES dim_team(team_id)
-); */
-
-
--- After evaluating the race control table I have decided not to use it for the prediction model, but I will keep it here for future reference.
-/* CREATE TABLE fact_race_control(
-    pit_stop_id INT PRIMARY KEY,
-    race_id INT NOT NULL,
-    team_id INT NOT NULL,
-    driver_id INT NOT NULL,
-    pit_stop_time INTERVAL,
-    UNIQUE (race_id, team_id, driver_id),
-    FOREIGN KEY (race_id) REFERENCES dim_race(race_id),
-    FOREIGN KEY (team_id) REFERENCES dim_team(team_id),
-    FOREIGN KEY (driver_id) REFERENCES dim_driver(driver_id)
-); */ 

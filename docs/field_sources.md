@@ -6,7 +6,6 @@
 - **Jolpica F1 API** results, qualifying, standings, race calendar, circuits, pit stops
 - **Open-Meteo Historical Weather API** hourly weather at circuit coordinates for each race weekend (Friday through race day) in seasons 2021–2025
 - **FastF1** track temperature, rainfall, track status
-<!-- - **Manual Lookup** circuit type, engine suppkier -->
 
 | Table | Field | Comes From | How | Used For |
 | --- | --- | --- | --- | --- |
@@ -88,32 +87,3 @@
 | `ai_summaries` | `model_name` | Anthropic Claude API | Records the Claude model identifier used to write the summary. | Identifies the language model that generated the summary. |
 | `ai_summaries` | `created_at` | PostgreSQL | Set to the database timestamp when the summary is saved. | Records when the summary was written. |
 
-
-
-<!-- | `dim_date` | `date_key` | Jolpica F1 API | Taken from the race date and stored as the calendar date key. | Date dimension key for joining races to calendar attributes. |
-| `dim_date` | `season_year` | Jolpica F1 API | Extracted from the race season. | Filtering and grouping races by season. |
-| `dim_date` | `month` | Derived from race date | Extracted as the calendar month from `date_key`. | Seasonal and month-based analysis. |
-| `dim_date` | `day_of_week` | Derived from race date | Calculated from `date_key`. | Comparing race outcomes by day of the week. |
-| `dim_date` | `is_weekend` | Derived from race date | Set according to whether `date_key` falls on a Saturday or Sunday. | Weekend-based grouping and analysis. | -->
-<!-- | `dim_circuit` | `circuit_type` | Manual Lookup | Assigned from the project’s circuit classification lookup. | Comparing performance across circuit types. | -->
-<!-- | `dim_team` | `team_id` | Jolpica F1 API | Taken from the constructor/team identifier. | Primary key for season-specific teams and fact-table joins. |
-| `dim_team` | `team_ref` | Jolpica F1 API | Taken from the constructor reference/slug. | Stable team identifier and lookup. |
-| `dim_team` | `team_name` | Jolpica F1 API | Taken from the constructor/team name. | Identifying teams in reports and analysis. |
-| `dim_team` | `season_year` | Jolpica F1 API | Extracted from the season in which the team entry applies. | Distinguishing team entries across seasons. |
-| `dim_team` | `engine_supplier` | Manual Lookup | Matched to the team and season using the project lookup. | Comparing results by engine supplier. | -->
-<!-- | `fact_qualifying` | `race_id` | Jolpica F1 API | Linked to the corresponding race in `dim_race`. | Identifies the race for each qualifying result. |
-| `fact_qualifying` | `driver_id` | Jolpica F1 API | Linked to the corresponding driver in `dim_driver`. | Identifies the driver for each qualifying result. |
-| `fact_qualifying` | `team_id` | Jolpica F1 API | Linked to the driver's constructor/team entry in `dim_team`. | Identifies the team for each qualifying result. |
-| `fact_qualifying` | `qualifying_position` | Jolpica F1 API | Taken from the final qualifying position. | Predictor describing the driver's qualifying rank. |
-| `fact_qualifying` | `qualifying_time` | Jolpica F1 API | Taken from the recorded qualifying time and stored as an interval. | Qualifying-performance analysis. |
-| `fact_qualifying` | `q1_time` | Jolpica F1 API | Taken from the driver's Q1 time, where available. | Qualifying-performance predictor. |
-| `fact_qualifying` | `q2_time` | Jolpica F1 API | Taken from the driver's Q2 time, where available. | Qualifying-performance predictor. |
-| `fact_qualifying` | `q3_time` | Jolpica F1 API | Taken from the driver's Q3 time, where available. | Qualifying-performance predictor. |
-| `fact_qualifying` | `best_time` | Derived from Jolpica F1 API | Selected as the driver's best available qualifying session time. | Comparing qualifying pace across drivers. |
-| `fact_qualifying` | `gap_to_pole` | Derived from Jolpica F1 API | Calculated as the driver's best time minus the pole time for the session. | Measuring qualifying pace relative to pole. |
-| `fact_qualifying` | `result_id` | Jolpica F1 API | Taken from the qualifying result record identifier. | Primary key for a qualifying record. | -->
-<!-- | `fact_race_control` | `pit_stop_id` | Jolpica F1 API | Taken from the pit-stop record identifier. | Primary key for a pit-stop record. |
-| `fact_race_control` | `race_id` | Jolpica F1 API | Linked to the corresponding race in `dim_race`. | Identifies the race for each pit stop. |
-| `fact_race_control` | `team_id` | Jolpica F1 API | Linked to the driver's constructor/team entry in `dim_team`. | Identifies the team for each pit stop. |
-| `fact_race_control` | `driver_id` | Jolpica F1 API | Linked to the corresponding driver in `dim_driver`. | Identifies the driver for each pit stop. |
-| `fact_race_control` | `pit_stop_time` | Jolpica F1 API | Taken from the recorded pit-stop duration and stored as an interval. | Pit-stop strategy and race-performance analysis. | -->
