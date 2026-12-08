@@ -3,7 +3,7 @@ Final Project for BMKT 670
 # Getting Closer to the Championship 
 
 ## Business Question
-How many points will top 5 championship contenders score in the upcoming race?
+How many points will drivers earn during a race?
 
 ## Target Variable
 Points scored or classification style (podium, points, no points)
@@ -43,3 +43,5 @@ Copilot in Visual Studio
     getting the load file to correctly loop through
     helped build quality checks out further to fully get through everything in the data
     further explaining what is happening
+Gamma AI
+    taking my video outline and making a powerpoint
